@@ -11,14 +11,16 @@ app = FastAPI(title="WanderWorld API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "https://wander-world-next-js.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# Database creation
 def create_database():
     conn = sqlite3.connect("wanderworld.db")
     cursor = conn.cursor()
@@ -48,7 +50,6 @@ def create_database():
 create_database()
 
 
-# Data models
 class RegisterUser(BaseModel):
     name: str
     email: str
@@ -65,7 +66,6 @@ class Booking(BaseModel):
     destination: str
 
 
-# Password hashing
 def hash_password(password, salt):
     return hashlib.pbkdf2_hmac(
         "sha256",
@@ -80,7 +80,6 @@ def home():
     return {"message": "Welcome to WanderWorld Backend!"}
 
 
-# Register API
 @app.post("/register")
 def register_user(user: RegisterUser):
     name = user.name.strip()
@@ -88,22 +87,13 @@ def register_user(user: RegisterUser):
     password = user.password
 
     if not name or not email:
-        raise HTTPException(
-            status_code=400,
-            detail="Name and email are required."
-        )
+        raise HTTPException(status_code=400, detail="Name and email are required.")
 
     if "@" not in email or "." not in email:
-        raise HTTPException(
-            status_code=400,
-            detail="Enter a valid email address."
-        )
+        raise HTTPException(status_code=400, detail="Enter a valid email address.")
 
     if len(password) < 6:
-        raise HTTPException(
-            status_code=400,
-            detail="Password must contain at least 6 characters."
-        )
+        raise HTTPException(status_code=400, detail="Password must contain at least 6 characters.")
 
     conn = sqlite3.connect("wanderworld.db")
     cursor = conn.cursor()
@@ -112,10 +102,7 @@ def register_user(user: RegisterUser):
 
     if cursor.fetchone():
         conn.close()
-        raise HTTPException(
-            status_code=409,
-            detail="Email already registered. Please login."
-        )
+        raise HTTPException(status_code=409, detail="Email already registered. Please login.")
 
     salt = secrets.token_hex(16)
     password_hash = hash_password(password, salt)
@@ -130,13 +117,9 @@ def register_user(user: RegisterUser):
     user_id = cursor.lastrowid
     conn.close()
 
-    return {
-        "message": "Registration successful!",
-        "user_id": user_id
-    }
+    return {"message": "Registration successful!", "user_id": user_id}
 
 
-# Login API
 @app.post("/login")
 def login_user(user: LoginUser):
     email = user.email.strip().lower()
@@ -153,19 +136,13 @@ def login_user(user: LoginUser):
     conn.close()
 
     if not existing_user:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid email or password."
-        )
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     user_id, name, stored_hash, salt = existing_user
     entered_hash = hash_password(user.password, salt)
 
     if not hmac.compare_digest(entered_hash, stored_hash):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid email or password."
-        )
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     return {
         "message": "Login successful!",
@@ -174,24 +151,16 @@ def login_user(user: LoginUser):
     }
 
 
-# Booking API
 @app.post("/bookings")
 def create_booking(booking: Booking):
-
     name = booking.name.strip()
     destination = booking.destination.strip()
 
     if not name:
-        raise HTTPException(
-            status_code=400,
-            detail="Please enter your name."
-        )
+        raise HTTPException(status_code=400, detail="Please enter your name.")
 
     if destination not in ["Paris", "Manali", "Bali"]:
-        raise HTTPException(
-            status_code=400,
-            detail="Please select a valid destination."
-        )
+        raise HTTPException(status_code=400, detail="Please select a valid destination.")
 
     conn = sqlite3.connect("wanderworld.db")
     cursor = conn.cursor()
@@ -211,10 +180,8 @@ def create_booking(booking: Booking):
     }
 
 
-# Get all bookings
 @app.get("/bookings")
 def get_bookings():
-
     conn = sqlite3.connect("wanderworld.db")
     cursor = conn.cursor()
 
