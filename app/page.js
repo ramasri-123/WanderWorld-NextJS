@@ -3,6 +3,8 @@
 
 import { useState, useEffect } from "react";
 
+const API_BASE_URL = "https://wanderworld-nextjs.onrender.com";
+
 export default function Home() {
   const [name, setName] = useState("");
   const [destination, setDestination] = useState("");
@@ -44,7 +46,6 @@ export default function Home() {
     }
   ];
 
-  // Send booking details to backend
   async function handleBooking(e) {
     e.preventDefault();
 
@@ -53,7 +54,7 @@ export default function Home() {
 
     try {
       const response = await fetch(
-        "http://localhost:8000/bookings",
+        `${API_BASE_URL}/bookings`,
         {
           method: "POST",
           headers: {

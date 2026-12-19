@@ -1,8 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
+const API_BASE_URL = "https://wanderworld-nextjs.onrender.com";
 
 export default function Login() {
     const router = useRouter();
@@ -19,7 +22,7 @@ export default function Login() {
 
         try {
             const response = await fetch(
-                "http://localhost:8000/login",
+                `${API_BASE_URL}/login`,
                 {
                     method: "POST",
                     headers: {
@@ -35,7 +38,6 @@ export default function Login() {
                 throw new Error(data.detail || "Login failed");
             }
 
-            // Save logged-in user details in browser
             localStorage.setItem(
                 "wanderworldUser",
                 JSON.stringify({

@@ -4,6 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
+const API_BASE_URL = "https://wanderworld-nextjs.onrender.com";
+
 export default function Register() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -25,7 +27,7 @@ export default function Register() {
 
         try {
             const response = await fetch(
-                "http://localhost:8000/register",
+                `${API_BASE_URL}/register`,
                 {
                     method: "POST",
                     headers: {
